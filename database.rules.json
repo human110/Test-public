@@ -1,0 +1,29 @@
+{
+  "rules": {
+    ".read": false,
+    "feedingSchedule": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email == 'jamesmr283@gmail.com'"
+    },
+    "nameTranslations": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email == 'jamesmr283@gmail.com'"
+    },
+    "scheduleEvents": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email == 'jamesmr283@gmail.com'"
+    },
+    "projects": {
+      ".read": true,
+      "$projectId": {
+        ".write": "auth != null && ((!data.exists() && auth.token.email == 'jamesmr283@gmail.com') || root.child('projectMembers').child(auth.uid).child($projectId).val() == true)"
+      }
+    },
+    "projectMembers": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || auth.token.email == 'jamesmr283@gmail.com')",
+        ".write": "auth != null && auth.token.email == 'jamesmr283@gmail.com'"
+      }
+    }
+  }
+}

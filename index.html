@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Kuwait Zoo Animal Feeding">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-180.png?v=4">
+  <link rel="icon" type="image/png" href="./icon-192.png?v=4">
+  <title>FEEDING ROUTINE - KUWAIT ZOO ANIMALS</title>
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("animal-feeding-theme");
+      if (savedTheme === "dark" || (savedTheme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch (error) {
+      console.error("Could not load the saved theme preference:", error);
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #14263a;
+      --muted: #5d6d82;
+      --line: #e7edf3;
+      --paper: #ffffff;
+      --canvas: #f6f8fc;
+      --green: #16856b;
+      --green-dark: #0e6955;
+      --green-soft: #dff4ec;
+      --blue: #5d7ef6;
+      --violet: #9b75ec;
+      --orange: #f6a24a;
+      --pink: #f58cab;
+      --shadow: 0 18px 45px rgb(30 72 105 / 8%);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 5% 12%, rgb(255 208 126 / 18%), transparent 22rem),
+        radial-gradient(circle at 94% 8%, rgb(112 145 248 / 12%), transparent 24rem),
+        var(--canvas);
+      color: var(--ink);
+      font: 15px/1.55 "Segoe UI", Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; }
+    .topbar {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(18px, 5vw, 64px);
+      background: rgb(255 255 255 / 88%);
+      border-bottom: 1px solid rgb(226 234 242 / 85%);
+      backdrop-filter: blur(16px);
+      position: relative;
+      z-index: 2;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #1b9878, #72c5a6);
+      color: white;
+      font-size: 25px;
+      box-shadow: 0 9px 22px rgb(27 152 120 / 20%);
+    }
+    .brand-mark img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+    .brand-name { color: var(--ink); font-size: 15px; font-weight: 850; letter-spacing: .035em; }
+    .brand-sub { color: #78869a; font-size: 10px; font-weight: 750; letter-spacing: .08em; margin-top: 1px; }
+    .admin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 13px;
+      color: #465043;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+    .notifications-wrap { position: relative; }
+    .notification-button {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 1px solid #dde5ef;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fff;
+      box-shadow: 0 5px 16px rgb(44 74 107 / 5%);
+    }
+    .project-select {
+      max-width: 180px;
+      min-height: 42px;
+      padding: 7px 30px 7px 12px;
+      border: 1px solid #dde5ef;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fff;
+      box-shadow: 0 5px 16px rgb(44 74 107 / 5%);
+    }
+    .notification-button svg { width: 20px; height: 20px; }
+    .theme-toggle {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 1px solid #dde5ef;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fff;
+      box-shadow: 0 5px 16px rgb(44 74 107 / 5%);
+    }
+    .theme-toggle svg { width: 19px; height: 19px; }
+    .intro-tools { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    .intro-tools .date-label { margin-bottom: 0; }
+    .notification-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 19px;
+      height: 19px;
+      display: grid;
+      place-items: center;
+      padding: 0 5px;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      color: #fff;
+      background: #d74747;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .notification-panel {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      z-index: 5;
+      width: min(340px, calc(100vw - 28px));
+      max-height: min(420px, calc(100vh - 100px));
+      overflow-y: auto;
+      padding: 14px;
+      border: 1px solid #e2e8ef;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 18px 45px rgb(30 72 105 / 18%);
+    }
+    .notification-panel h2 { margin: 0 0 10px; font-size: 16px; }
+    .notification-empty { margin: 0; padding: 14px 4px; color: var(--muted); font-size: 13px; }
+    .notification-list { display: grid; gap: 8px; }
+    .notification-item { padding: 10px 11px; border-radius: 11px; background: #f5f8fb; }
+    .notification-item.unread { background: #eaf6f1; }
+    .notification-message { margin: 0; color: var(--ink); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+    .notification-time { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    [dir="rtl"] .notification-panel { right: auto; left: 0; }
+    .language-select {
+      min-height: 42px;
+      padding: 7px 34px 7px 12px;
+      border: 1px solid #dde5ef;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fff;
+      box-shadow: 0 5px 16px rgb(44 74 107 / 5%);
+    }
+    .sync-status { margin: 0 0 18px; padding: 12px 15px; border-radius: 11px; font-size: 12px; }
+    .sync-status.error { color: #8b382d; background: #fff0ed; }
+    .sync-status.connected { color: #12644f; background: #e6f5ef; border: 1px solid #cfe9dd; }
+    [dir="rtl"] .food-list, [dir="rtl"] .empty-food { margin-right: 54px; margin-left: 0; }
+    [dir="rtl"] .toast { right: auto; left: 20px; }
+    .admin-dot { width: 8px; height: 8px; border-radius: 50%; background: #35b48f; }
+    main { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 48px 0 64px; }
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(250px, 340px);
+      align-items: center;
+      gap: clamp(18px, 4vw, 48px);
+      margin-bottom: 26px;
+      padding: 22px;
+      border: 1px solid #e4ede6;
+      border-radius: 24px;
+      background: linear-gradient(120deg, #fff 0%, #f3faf5 58%, #e7f3e8 100%);
+      box-shadow: 0 16px 38px rgb(30 72 105 / 8%);
+    }
+    .intro-copy { min-width: 0; }
+    .intro-art {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border: 1px solid rgb(255 255 255 / 84%);
+      border-radius: 20px;
+      box-shadow: 0 14px 30px rgb(23 63 47 / 19%);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      color: #6f75c7;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 8px 0 6px;
+      font-size: clamp(34px, 5vw, 48px);
+      line-height: 1.02;
+      letter-spacing: -2.2px;
+      background: linear-gradient(90deg, #17283b 10%, #16856b 88%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .subtitle { margin: 0; color: #7a8798; max-width: 560px; font-size: 15px; }
+    .date-label {
+      display: inline-flex;
+      margin-bottom: 4px;
+      padding: 9px 12px;
+      color: #637087;
+      background: rgb(255 255 255 / 72%);
+      border: 1px solid #e8edf4;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 650;
+      white-space: nowrap;
+      width: fit-content;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 112px;
+      padding: 20px;
+      background: #dce9ff;
+      border: 1px solid rgb(228 235 243 / 90%);
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgb(45 80 116 / 6%);
+      overflow: hidden;
+      position: relative;
+    }
+    .stat:nth-child(2) { background: #dff2e9; }
+    .stat:nth-child(3) { background: #dce9ff; }
+    .stat::after {
+      content: "";
+      position: absolute;
+      inset: auto -22px -38px auto;
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: rgb(93 126 246 / 10%);
+    }
+    .stat:nth-child(2)::after { background: rgb(22 133 107 / 12%); }
+    .stat:nth-child(3)::after { background: rgb(93 126 246 / 10%); }
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #eaf1ff, #dfe8ff);
+      font-size: 22px;
+      z-index: 1;
+    }
+    .stat:nth-child(2) .stat-icon { background: linear-gradient(145deg, #ccebdc, #b6dfca); }
+    .stat:nth-child(3) .stat-icon { background: linear-gradient(145deg, #d4e2ff, #c3d5ff); }
+    .stat-value { font-size: 28px; font-weight: 850; line-height: 1.05; letter-spacing: -1px; z-index: 1; position: relative; }
+    .stat-label { color: #7d899a; font-size: 12px; margin-top: 5px; z-index: 1; position: relative; }
+    .planner {
+      overflow: hidden;
+      background: #e5f0fb;
+      border: 1px solid rgb(227 234 242 / 90%);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+    .planner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 23px 26px 18px;
+      background: #e1ebff;
+    }
+    .planner-head h2 { margin: 0; font-size: 21px; letter-spacing: -.6px; }
+    .planner-head p { margin: 4px 0 0; color: #8390a1; font-size: 12px; }
+    .meal-switch-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 0 26px 14px;
+      background: #e1ebff;
+    }
+    .meal-switch-label { color: #536780; font-size: 11px; font-weight: 750; }
+    .meal-switch {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      background: #d4e1f5;
+      border: 1px solid #c8d7ec;
+      border-radius: 12px;
+    }
+    .meal-switch button {
+      min-height: 34px;
+      padding: 6px 14px;
+      color: #425a75;
+      background: transparent;
+      border: 0;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .meal-switch button.active {
+      color: white;
+      background: linear-gradient(135deg, #16856b, #20a282);
+      box-shadow: 0 4px 10px rgb(22 133 107 / 20%);
+    }
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(70px, 1fr));
+      gap: 9px;
+      padding: 0 26px 22px;
+      overflow-x: auto;
+    }
+    .day-button {
+      min-width: 70px;
+      min-height: 78px;
+      padding: 11px 8px;
+      text-align: center;
+      border: 1px solid #edf1f5;
+      border-radius: 15px;
+      color: #5e6d80;
+      background: #fff;
+      box-shadow: 0 6px 16px rgb(45 80 116 / 4%);
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+    }
+    .day-button:hover { transform: translateY(-2px); border-color: #ccd9e8; box-shadow: 0 9px 20px rgb(45 80 116 / 8%); }
+    .day-button.active {
+      background: linear-gradient(145deg, #16856b, #20a282);
+      border-color: transparent;
+      color: white;
+      box-shadow: 0 10px 24px rgb(22 133 107 / 24%);
+    }
+    .day-button.today:not(.active) { border-color: #78bda9; color: var(--green-dark); background: #f7fcfa; }
+    .day-short { display: block; font-size: 12px; font-weight: 800; }
+    .day-count { display: block; margin-top: 4px; font-size: 10px; font-weight: 700; opacity: .95; }
+    .day-body {
+      padding: 24px 26px 28px;
+      background: linear-gradient(180deg, #e4f3ec 0%, #edf7f1 100%);
+      border-top: 1px solid #edf1f5;
+    }
+    .day-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .day-heading h3 { margin: 0; font-size: 18px; letter-spacing: -.3px; }
+    .day-total { color: #8793a3; font-size: 11px; }
+    .animal-list { display: grid; gap: 14px; }
+    .animal-card {
+      padding: 18px;
+      background: #e2edff;
+      border: 1px solid #e6edf4;
+      border-radius: 17px;
+      box-shadow: 0 8px 24px rgb(45 80 116 / 5%);
+      position: relative;
+      overflow: hidden;
+    }
+    .animal-card:nth-child(3n + 2) { background: #e0f2e9; }
+    .animal-card:nth-child(3n + 3) { background: #e2edff; }
+    .animal-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: linear-gradient(180deg, #5d7ef6, #8bb4ff);
+    }
+    .animal-card:nth-child(3n + 2)::before { background: linear-gradient(180deg, #16856b, #73c9a2); }
+    .animal-card:nth-child(3n + 3)::before { background: linear-gradient(180deg, #5d7ef6, #8bb4ff); }
+    .animal-card:hover {
+      border-color: #d7e2ec;
+      box-shadow: 0 12px 30px rgb(45 80 116 / 8%);
+    }
+    .animal-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .animal-name-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .animal-avatar {
+      flex: 0 0 48px;
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #d8e5ff, #c8d9ff);
+      font-size: 25px;
+      box-shadow: inset 0 0 0 1px rgb(93 126 246 / 8%);
+    }
+    .animal-card:nth-child(3n + 2) .animal-avatar { background: linear-gradient(145deg, #d4eddf, #c0e5d0); }
+    .animal-card:nth-child(3n + 3) .animal-avatar { background: linear-gradient(145deg, #d8e5ff, #c8d9ff); }
+    .animal-name { margin: 0; font-size: 17px; font-weight: 820; }
+    .animal-meta { color: #66768b; font-size: 11px; margin-top: 2px; }
+    .animal-limit {
+      flex: 0 0 auto;
+      padding: 7px 11px;
+      color: #145c49;
+      background: #d5eddf;
+      border: 1px solid #b9dfca;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .card-actions { display: flex; gap: 6px; }
+    .icon-button {
+      width: 34px;
+      height: 34px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      color: #727b70;
+      background: transparent;
+      font-size: 15px;
+    }
+    .icon-button:hover { border-color: var(--line); background: #f7f8f5; color: var(--ink); }
+    .icon-button.delete:hover { color: #b44d40; background: #fff5f3; }
+    .food-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 0 60px;
+    }
+    .food-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+      padding: 6px 8px 6px 12px;
+      color: #263b54;
+      background: linear-gradient(135deg, #dce8ff, #d8eee3);
+      border: 1px solid #cedcf0;
+      border-radius: 13px;
+      box-shadow: 0 4px 12px rgb(64 94 126 / 5%);
+      font-size: 13px;
+    }
+    .food-name { font-weight: 600; }
+    .food-chip:nth-child(3n + 2) { background: linear-gradient(135deg, #dcefe4, #cee8d8); border-color: #bbddc9; }
+    .food-chip:nth-child(3n + 3) { background: linear-gradient(135deg, #dce8ff, #cfddfb); border-color: #c0d1f3; }
+    .food-qty { padding: 4px 8px; color: #145c49; background: #f8fffb; border: 1px solid #c8dfd5; border-radius: 8px; font-size: 12px; font-weight: 850; white-space: nowrap; }
+    .empty-food { margin: 16px 0 0 60px; color: var(--muted); font-size: 12px; }
+    .empty-state { padding: 35px 16px; text-align: center; color: var(--muted); }
+    .empty-state span { display: block; margin-bottom: 8px; font-size: 30px; }
+    .empty-state p { margin: 0 0 15px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 9px 14px;
+      border: 1px solid #dfe7ef;
+      border-radius: 12px;
+      color: #526278;
+      background: white;
+      font-weight: 750;
+      font-size: 12px;
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .button:hover { transform: translateY(-1px); border-color: #c7d5e3; box-shadow: 0 8px 18px rgb(45 80 116 / 7%); }
+    .button.primary {
+      border-color: transparent;
+      color: white;
+      background: linear-gradient(135deg, #16856b, #2aaa86);
+      box-shadow: 0 9px 20px rgb(22 133 107 / 18%);
+    }
+    .button.primary:hover { background: linear-gradient(135deg, #11785f, #229b79); box-shadow: 0 10px 22px rgb(22 133 107 / 24%); }
+    .button.small { min-height: 34px; padding: 7px 11px; }
+    .button.subtle { color: var(--muted); }
+    .button.delete-project { color: #a73535; border-color: #edcaca; }
+    .button.delete-project:hover { border-color: #d98b8b; background: #fff6f6; }
+    .button.delete-project[hidden] { display: none; }
+    .install-icon { width: 16px; height: 16px; }
+    .add-animal-mobile { display: none; width: 100%; margin-top: 14px; }
+    .note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 16px;
+      padding: 13px 15px;
+      color: #61748a;
+      background: #edf5ff;
+      border: 1px solid #dce9f7;
+      border-radius: 13px;
+      font-size: 11px;
+    }
+    .note strong { color: #365d85; }
+    dialog {
+      width: min(520px, calc(100% - 28px));
+      max-height: min(90vh, 760px);
+      padding: 0;
+      border: 0;
+      border-radius: 20px;
+      box-shadow: 0 24px 90px rgb(30 72 105 / 22%);
+    }
+    dialog::backdrop { background: rgb(28 44 65 / 38%); backdrop-filter: blur(5px); }
+    .dialog-content { padding: 24px; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
+    .dialog-head h2 { margin: 0; font-size: 19px; }
+    .dialog-head p { margin: 4px 0 0; color: #8290a1; font-size: 12px; }
+    .install-platform-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .install-platform-options .button { min-height: 46px; }
+    .install-instructions { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+    .close-button { border: 0; background: none; color: var(--muted); font-size: 23px; line-height: 1; }
+    .field-label { display: block; margin: 14px 0 6px; color: #4f584c; font-size: 12px; font-weight: 700; }
+    .input {
+      width: 100%;
+      height: 42px;
+      padding: 0 11px;
+      border: 1px solid #dde5ef;
+      border-radius: 10px;
+      color: var(--ink);
+      background: white;
+      outline: none;
+    }
+    .input:focus { border-color: #7a9df0; box-shadow: 0 0 0 3px rgb(93 126 246 / 12%); }
+    .field-hint { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+    .food-editor-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 20px; }
+    .food-editor-head .field-label { margin: 0; }
+    .food-rows { display: grid; gap: 9px; margin-top: 10px; }
+    .remember-label { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--muted); font-size: 13px; }
+    .remember-label input { width: 16px; height: 16px; margin: 0; accent-color: #16856b; }
+    .password-input-wrap { position: relative; }
+    .password-input-wrap .input { padding-inline-end: 46px; }
+    .password-toggle { position: absolute; inset-inline-end: 10px; top: 50%; display: grid; place-items: center; padding: 5px; border: 0; background: transparent; color: var(--muted); cursor: pointer; transform: translateY(-50%); }
+    .password-toggle svg { width: 20px; height: 20px; }
+    .food-row { display: grid; grid-template-columns: minmax(0, 1fr) 82px 76px 34px; gap: 7px; }
+    .food-row .input { height: 38px; padding: 0 8px; font-size: 12px; }
+    .food-remove { border: 0; border-radius: 8px; color: #9a625b; background: #fff2f0; font-size: 17px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+    .toast {
+      position: fixed;
+      z-index: 4;
+      right: 20px;
+      bottom: 20px;
+      max-width: min(360px, calc(100% - 40px));
+      padding: 12px 16px;
+      color: white;
+      background: #17283b;
+      border: 1px solid rgb(255 255 255 / 12%);
+      border-radius: 12px;
+      box-shadow: 0 16px 38px rgb(23 40 59 / 22%);
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .footer { margin-top: 18px; color: #8a9287; text-align: center; font-size: 10px; }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --ink: #e6edf7;
+      --muted: #a7b4c5;
+      --line: #344257;
+      --paper: #1b2736;
+      --canvas: #101923;
+      --green-soft: #1b3c35;
+      --shadow: 0 18px 45px rgb(0 0 0 / 22%);
+    }
+    :root[data-theme="dark"] body {
+      background:
+        radial-gradient(circle at 5% 12%, rgb(167 117 64 / 8%), transparent 22rem),
+        radial-gradient(circle at 94% 8%, rgb(89 111 184 / 11%), transparent 24rem),
+        var(--canvas);
+    }
+    :root[data-theme="dark"] .topbar {
+      background: rgb(20 30 43 / 94%);
+      border-color: #29374a;
+    }
+    :root[data-theme="dark"] .brand-sub,
+    :root[data-theme="dark"] .subtitle,
+    :root[data-theme="dark"] .planner-head p,
+    :root[data-theme="dark"] .day-total,
+    :root[data-theme="dark"] .stat-label,
+    :root[data-theme="dark"] .animal-meta,
+    :root[data-theme="dark"] .dialog-head p,
+    :root[data-theme="dark"] .footer { color: #a7b4c5; }
+    :root[data-theme="dark"] .admin-pill { color: #c5d0df; }
+    :root[data-theme="dark"] .notification-button,
+    :root[data-theme="dark"] .theme-toggle,
+    :root[data-theme="dark"] .language-select,
+    :root[data-theme="dark"] .project-select,
+    :root[data-theme="dark"] .notification-panel,
+    :root[data-theme="dark"] .dialog-content {
+      color: var(--ink);
+      background: #1b2736;
+      border-color: #344257;
+    }
+    :root[data-theme="dark"] .notification-button:hover,
+    :root[data-theme="dark"] .theme-toggle:hover { background: #2b3a4d; }
+    :root[data-theme="dark"] .notification-badge { border-color: #1b2736; }
+    :root[data-theme="dark"] .notification-item { background: #243244; }
+    :root[data-theme="dark"] .notification-item.unread { background: #1d4038; }
+    :root[data-theme="dark"] .intro {
+      border-color: #2e403c;
+      background: linear-gradient(120deg, #1a2834 0%, #1b302f 58%, #20372f 100%);
+    }
+    :root[data-theme="dark"] .eyebrow { color: #a9a9f3; }
+    :root[data-theme="dark"] h1 { background-image: linear-gradient(90deg, #e6edf7 10%, #71d5b3 88%); }
+    :root[data-theme="dark"] .date-label {
+      color: #c3cfde;
+      background: #1b2736;
+      border-color: #344257;
+    }
+    :root[data-theme="dark"] .stat { background: #24344a; border-color: #35465b; }
+    :root[data-theme="dark"] .stat:nth-child(2) { background: #203a34; }
+    :root[data-theme="dark"] .stat-icon { background: linear-gradient(145deg, #32445f, #293a52); }
+    :root[data-theme="dark"] .stat:nth-child(2) .stat-icon { background: linear-gradient(145deg, #2d5548, #25473c); }
+    :root[data-theme="dark"] .stat:nth-child(3) .stat-icon { background: linear-gradient(145deg, #32445f, #293a52); }
+    :root[data-theme="dark"] .planner { background: #1b2838; border-color: #344257; }
+    :root[data-theme="dark"] .planner-head,
+    :root[data-theme="dark"] .meal-switch-wrap { background: #202f43; }
+    :root[data-theme="dark"] .meal-switch { background: #172333; border-color: #35465b; }
+    :root[data-theme="dark"] .meal-switch-label,
+    :root[data-theme="dark"] .meal-switch button { color: #c1ccda; }
+    :root[data-theme="dark"] .meal-switch button.active { color: #fff; }
+    :root[data-theme="dark"] .day-button {
+      color: #c1ccda;
+      background: #263448;
+      border-color: #344257;
+    }
+    :root[data-theme="dark"] .day-button.active {
+      color: #fff;
+      background: linear-gradient(145deg, #087e62, #13a17b);
+      border-color: #55d4a7;
+      box-shadow: 0 0 0 2px rgb(75 208 160 / 18%), 0 10px 24px rgb(0 0 0 / 24%);
+    }
+    :root[data-theme="dark"] .day-button.today:not(.active) {
+      color: #9ce0c7;
+      background: #203a34;
+      border-color: #3a7766;
+    }
+    :root[data-theme="dark"] .day-body {
+      background: linear-gradient(180deg, #1c332f 0%, #1b302c 100%);
+      border-color: #2d423e;
+    }
+    :root[data-theme="dark"] .animal-card {
+      background: #23344c;
+      border-color: #34465d;
+    }
+    :root[data-theme="dark"] .animal-card:nth-child(3n + 2) { background: #203a34; }
+    :root[data-theme="dark"] .animal-card:nth-child(3n + 3) { background: #23344c; }
+    :root[data-theme="dark"] .animal-avatar { background: linear-gradient(145deg, #354a69, #2b3e5b); }
+    :root[data-theme="dark"] .animal-card:nth-child(3n + 2) .animal-avatar { background: linear-gradient(145deg, #315846, #294a3c); }
+    :root[data-theme="dark"] .animal-card:nth-child(3n + 3) .animal-avatar { background: linear-gradient(145deg, #354a69, #2b3e5b); }
+    :root[data-theme="dark"] .animal-limit {
+      color: #a9e3ca;
+      background: #244b3d;
+      border-color: #376a55;
+    }
+    :root[data-theme="dark"] .icon-button { color: #a9b5c4; }
+    :root[data-theme="dark"] .icon-button:hover { background: #2c3b4e; }
+    :root[data-theme="dark"] .icon-button.delete:hover { color: #ffaaa0; background: #492e30; }
+    :root[data-theme="dark"] .food-chip {
+      color: #dce6f2;
+      background: linear-gradient(135deg, #2c3e59, #294238);
+      border-color: #3a4b60;
+    }
+    :root[data-theme="dark"] .food-chip:nth-child(3n + 2) {
+      background: linear-gradient(135deg, #29463a, #263d34);
+      border-color: #3a5b4c;
+    }
+    :root[data-theme="dark"] .food-chip:nth-child(3n + 3) {
+      background: linear-gradient(135deg, #2c3e59, #283951);
+      border-color: #3a4b60;
+    }
+    :root[data-theme="dark"] .food-qty {
+      color: #b7ead2;
+      background: #1a3028;
+      border-color: #365b4a;
+    }
+    :root[data-theme="dark"] .button:not(.primary) {
+      color: #c5d0df;
+      background: #202e40;
+      border-color: #39495c;
+    }
+    :root[data-theme="dark"] .button:not(.primary):hover { background: #2b3a4d; }
+    :root[data-theme="dark"] .note {
+      color: #b5c7dc;
+      background: #1c2d40;
+      border-color: #33475e;
+    }
+    :root[data-theme="dark"] .note strong { color: #b5d5f7; }
+    :root[data-theme="dark"] .sync-status.error { color: #ffc0b5; background: #482d30; }
+    :root[data-theme="dark"] .sync-status.connected { color: #a9e3ca; background: #1d4038; border-color: #315d4e; }
+    :root[data-theme="dark"] dialog { color: var(--ink); background: var(--paper); }
+    :root[data-theme="dark"] .field-label { color: #c5d0df; }
+    :root[data-theme="dark"] .input {
+      color: var(--ink);
+      background: #111c29;
+      border-color: #3b4b60;
+    }
+    :root[data-theme="dark"] .input::placeholder { color: #8493a7; }
+    :root[data-theme="dark"] .food-remove { color: #ffb6ac; background: #492e30; }
+    :root[data-theme="dark"] :focus-visible { outline: 2px solid #91baff; outline-offset: 2px; }
+    @media (max-width: 680px) {
+      main { width: min(100% - 28px, 560px); padding-top: 30px; }
+      .topbar { height: 66px; padding: 0 16px; }
+      .brand-mark { width: 38px; height: 38px; }
+      .brand-name { font-size: 12px; white-space: nowrap; }
+      .brand-sub { font-size: 8px; white-space: nowrap; }
+      .admin-pill { padding: 7px 10px; font-size: 11px; }
+      .topbar-actions { gap: 6px; }
+      .topbar.install-available { height: auto; min-height: 66px; flex-wrap: wrap; padding-block: 8px; }
+      .topbar.install-available .topbar-actions { width: 100%; justify-content: flex-end; }
+      .notification-button { width: 36px; height: 38px; }
+      .notification-button svg { width: 18px; height: 18px; }
+      .theme-toggle { width: 36px; height: 38px; }
+      .theme-toggle svg { width: 17px; height: 17px; }
+      .notification-panel { position: fixed; top: 72px; right: 14px; left: auto; }
+      .language-select { flex: 0 0 96px; width: 96px; min-height: 38px; padding: 5px 24px 5px 8px; font-size: 11px; }
+      .project-select { flex: 0 1 130px; width: 130px; min-height: 38px; padding: 5px 20px 5px 7px; font-size: 10px; }
+      .topbar-actions > .button { max-width: 76px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #installAppButton { max-width: none; gap: 4px; padding-inline: 6px; font-size: 10px; }
+      .intro { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 20px; padding: 16px; }
+      .intro-tools { flex-wrap: wrap; }
+      .intro-art { width: min(100%, 260px); justify-self: center; border-radius: 17px; }
+      .eyebrow { font-size: 9px; }
+      h1 { font-size: 36px; letter-spacing: -1.5px; }
+      .subtitle { font-size: 13px; }
+      .date-label { margin: 0; }
+      .stats { gap: 8px; margin-bottom: 18px; }
+      .stat { min-height: 94px; padding: 12px 10px; gap: 9px; border-radius: 15px; }
+      .stat-icon { width: 38px; height: 38px; border-radius: 12px; font-size: 18px; }
+      .stat-value { font-size: 21px; }
+      .stat-label { font-size: 10px; }
+      .planner { border-radius: 18px; }
+      .planner-head { padding: 18px 14px 13px; }
+      .planner-head h2 { font-size: 17px; }
+      .planner-head p { max-width: 220px; }
+      #addAnimalButton { display: none; }
+      .meal-switch-wrap { align-items: stretch; flex-direction: column; gap: 5px; padding: 0 14px 12px; }
+      .meal-switch { width: 100%; }
+      .meal-switch button { flex: 1; }
+      .week-strip { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding: 0 10px 14px; overflow-x: hidden; }
+      .day-button { min-width: 0; min-height: 68px; padding: 8px 2px; border-radius: 13px; }
+      .day-short { font-size: 9px; overflow-wrap: anywhere; }
+      .day-count { font-size: 9px; font-weight: 750; line-height: 1.2; }
+      .day-body { padding: 17px 11px 18px; }
+      .day-heading h3 { font-size: 15px; }
+      .day-total { max-width: 150px; text-align: end; font-size: 9px; }
+      .animal-card { padding: 14px 10px 14px 13px; border-radius: 15px; }
+      .animal-avatar { flex-basis: 42px; width: 42px; height: 42px; border-radius: 13px; font-size: 21px; }
+      .animal-name { font-size: 15px; }
+      .animal-top { flex-wrap: wrap; }
+      .animal-top > .animal-name-wrap:first-child { flex: 1 1 100%; }
+      .animal-top > .animal-name-wrap:nth-child(2) { flex: 1 1 100%; justify-content: flex-end; }
+      .animal-name-wrap > div { min-width: 0; }
+      .animal-name { overflow-wrap: anywhere; }
+      .animal-meta { font-size: 9px; }
+      .animal-limit { font-size: 10px; padding: 6px 8px; }
+      .food-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 12px 0 0; }
+      .food-chip { min-width: 0; min-height: 38px; justify-content: space-between; gap: 5px; padding: 5px 6px; font-size: 12px; }
+      .food-name { overflow-wrap: anywhere; }
+      .food-qty { padding: 3px 5px; font-size: 11px; }
+      .empty-food { margin: 12px 0 0; }
+      [dir="rtl"] .food-list, [dir="rtl"] .empty-food { margin-right: 0; }
+      .add-animal-mobile { display: inline-flex; }
+      .note { margin-top: 14px; }
+      .food-row { grid-template-columns: minmax(0, 1fr) 66px 70px 32px; gap: 5px; }
+      .dialog-content { padding: 20px 17px; }
+    }
+    @media (max-width: 440px) {
+      .topbar { height: 66px; padding-inline: 6px; }
+      .brand { gap: 4px; }
+      .brand-mark { width: 34px; height: 34px; }
+      .topbar-actions { gap: 2px; }
+      .notification-button { width: 32px; height: 36px; }
+      .language-select { flex: 0 0 80px; width: 80px; min-height: 36px; padding: 4px 16px 4px 5px; font-size: 10px; }
+      #authButton { flex: 0 0 64px; max-width: 64px; padding-inline: 5px; font-size: 10px; }
+    }
+    @media (max-width: 390px) {
+      #installAppButton { font-size: 9px; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stat:last-child { grid-column: 1 / -1; }
+      .animal-top { align-items: flex-start; }
+      .animal-limit { font-size: 10px; padding: 5px 7px; }
+      .card-actions { gap: 0; }
+    }
+    @media (max-width: 350px) {
+      .topbar { height: auto; min-height: 66px; flex-wrap: wrap; row-gap: 6px; padding: 8px 10px; }
+      .topbar:not(.install-available) .topbar-actions { width: 100%; justify-content: flex-end; }
+      .brand { gap: 8px; }
+      .brand-name { font-size: 10px; }
+      .brand-sub { font-size: 7px; }
+      .topbar-actions { gap: 4px; }
+      .language-select { flex-basis: 80px; width: 80px; }
+      #authButton { flex-basis: 64px; max-width: 64px; padding-inline: 5px; }
+      #installAppButton { flex: 0 0 auto; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar" id="appTopbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><img src="./icon-192.png?v=4" alt="" width="192" height="192"></div>
+        <div>
+          <div class="brand-name" data-i18n="brand">Animal Feeding Routine</div>
+          <div class="brand-sub" data-i18n="brandSub">Weekly feeding planner</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="notifications-wrap">
+          <button class="notification-button" id="notificationButton" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notificationPanel" data-i18n-aria="notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>
+            <span class="notification-badge" id="notificationBadge" hidden></span>
+          </button>
+          <section class="notification-panel" id="notificationPanel" aria-label="Notifications" data-i18n-aria="notifications" hidden>
+            <h2 data-i18n="notifications">Notifications</h2>
+            <div id="notificationList" aria-live="polite"></div>
+          </section>
+        </div>
+        <select class="language-select" id="languageSelect" aria-label="Language" data-i18n-aria="language">
+          <option value="en">English</option><option value="ar">العربية</option><option value="bn">বাংলা</option><option value="hi">हिन्दी</option>
+        </select>
+        <button class="button small primary" id="installAppButton" type="button" aria-label="Install app" data-i18n-aria="installApp">
+          <svg class="install-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 19h14"></path></svg>
+          <span class="install-label" data-i18n="installApp">Install app</span>
+        </button>
+        <button class="button small" id="authButton" type="button">Admin login</button>
+        <button class="button small" id="createProjectButton" type="button" hidden>+ Sub-admin</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="intro-copy">
+          <div class="eyebrow" data-i18n="eyebrow">ANIMAL CARE · WEEKLY PLANNER</div>
+          <h1 data-i18n="pageTitle">Feeding routine</h1>
+          <p class="subtitle" data-i18n="subtitle">Keep each day's food and portions organized in one place.</p>
+          <div class="intro-tools">
+            <div class="date-label" id="dateLabel"></div>
+            <select class="project-select" id="projectSelect" aria-label="Select project">
+              <option value="main">Main project</option>
+            </select>
+            <button class="button small delete-project" id="deleteProjectButton" type="button" hidden></button>
+            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+              <svg data-theme-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13Z"></path></svg>
+              <svg data-theme-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+            </button>
+          </div>
+        </div>
+        <img class="intro-art" src="./zoo-feeding-artwork.png" alt="Kuwait Zoo animals enjoying fresh fruit and vegetables" width="1254" height="1254" fetchpriority="high">
+      </section>
+
+      <section class="stats" aria-label="Weekly summary" data-i18n-aria="weeklySummary">
+        <div class="stat">
+          <div class="stat-icon" aria-hidden="true">🐾</div>
+          <div><div class="stat-value" id="animalStat">0</div><div class="stat-label" data-i18n="animalEntries">Weekly animal entries</div></div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon" aria-hidden="true">🥕</div>
+          <div><div class="stat-value" id="foodStat">0</div><div class="stat-label" data-i18n="foodItems">Food items</div></div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon" aria-hidden="true">📅</div>
+          <div><div class="stat-value" id="weekStat">7 days</div><div class="stat-label" data-i18n="weeklyRoutine">Weekly routine</div></div>
+        </div>
+      </section>
+
+      <section class="planner" aria-labelledby="plannerTitle">
+        <div class="planner-head">
+          <div>
+            <h2 id="plannerTitle" data-i18n="plannerTitle">Weekly feeding plan</h2>
+            <p data-i18n="plannerHint">Choose a day to see animals and food portions</p>
+          </div>
+          <button class="button primary" id="addAnimalButton" type="button"><span aria-hidden="true">＋</span><span data-i18n="addAnimal">Add animal</span></button>
+        </div>
+        <div class="meal-switch-wrap">
+          <span class="meal-switch-label" data-i18n="feedingTime">Feeding time</span>
+          <div class="meal-switch" id="mealSwitch" role="group" aria-label="Feeding time" data-i18n-aria="feedingTime">
+            <button type="button" data-meal="morning" aria-pressed="true" class="active" data-i18n="morning">Morning</button>
+            <button type="button" data-meal="afternoon" aria-pressed="false" data-i18n="afternoon">Afternoon</button>
+          </div>
+        </div>
+        <div class="week-strip" id="weekStrip" role="tablist" aria-label="Days of the week" data-i18n-aria="daysOfWeek"></div>
+        <div class="day-body">
+          <div class="day-heading">
+            <h3 id="selectedDayTitle"></h3>
+            <span class="day-total" id="dayTotal"></span>
+          </div>
+          <div class="animal-list" id="animalList"></div>
+          <button class="button primary add-animal-mobile" id="addAnimalMobile" type="button">＋ <span data-i18n="addAnimal">Add animal</span></button>
+        </div>
+      </section>
+
+      <aside class="note" id="syncNote">
+        <span aria-hidden="true">ⓘ</span>
+        <div><strong data-i18n="storageLabel">Shared database:</strong> <span id="syncMessage" data-i18n="syncLoading">Connecting to shared feeding plan…</span></div>
+      </aside>
+      <div class="footer" data-i18n="vetNote">Consult the responsible veterinarian before changing animal portions.</div>
+    </main>
+  </div>
+
+  <dialog id="animalDialog" aria-labelledby="dialogTitle">
+    <form id="animalForm">
+      <div class="dialog-content">
+        <div class="dialog-head">
+          <div><h2 id="dialogTitle">Add animal</h2><p id="dialogSubtitle"></p></div>
+          <button class="close-button" id="closeDialogButton" type="button" aria-label="Close">×</button>
+        </div>
+        <label class="field-label" for="animalName" data-i18n="animalNameLabel">Animal name</label>
+        <input class="input" id="animalName" name="animalName" maxlength="60" placeholder="e.g. Lemur" data-i18n-placeholder="animalPlaceholder" required>
+        <label class="field-label" for="dailyLimit" data-i18n="dailyLimitLabel">Daily food limit (grams)</label>
+        <input class="input" id="dailyLimit" name="dailyLimit" type="number" min="1" max="100000" step="1" placeholder="e.g. 700" data-i18n-placeholder="limitPlaceholder" required>
+        <p class="field-hint" data-i18n="limitHint">The total daily limit set for this animal.</p>
+        <div class="food-editor-head">
+          <label class="field-label" for="foodRows" data-i18n="foodItems">Food items</label>
+          <button class="button small" id="addFoodButton" type="button">＋ <span data-i18n="addItem">Add item</span></button>
+        </div>
+        <div class="food-rows" id="foodRows"></div>
+        <div class="dialog-actions">
+          <button class="button" id="cancelDialogButton" type="button" data-i18n="cancel">Cancel</button>
+          <button class="button primary" id="saveButton" type="submit" data-i18n="save">Save</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="createProjectDialog" aria-labelledby="createProjectTitle">
+    <form id="createProjectForm">
+      <div class="dialog-content">
+        <div class="dialog-head">
+          <div><h2 id="createProjectTitle">Create project and sub-admin</h2><p id="createProjectDescription">Project data is public to view; only assigned admins can edit it.</p></div>
+          <button class="close-button" id="closeCreateProjectButton" type="button" aria-label="Close">×</button>
+        </div>
+        <label class="field-label" id="newProjectNameLabel" for="newProjectName">Project name</label>
+        <input class="input" id="newProjectName" maxlength="60" required>
+        <label class="field-label" id="newSubadminEmailLabel" for="newSubadminEmail">Sub-admin email</label>
+        <input class="input" id="newSubadminEmail" type="email" autocomplete="email" required>
+        <label class="field-label" id="newSubadminPasswordLabel" for="newSubadminPassword">Sub-admin password</label>
+        <input class="input" id="newSubadminPassword" type="password" minlength="6" autocomplete="new-password" required>
+        <div class="dialog-actions">
+          <button class="button" id="cancelCreateProjectButton" type="button">Cancel</button>
+          <button class="button primary" id="saveCreateProjectButton" type="submit">Create project</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="loginDialog" aria-labelledby="loginTitle">
+    <form id="loginForm" autocomplete="on">
+      <div class="dialog-content">
+        <div class="dialog-head"><div><h2 id="loginTitle" data-i18n="adminLogin">Admin login</h2><p data-i18n="loginHint">Sign in with the admin account configured for this app.</p></div><button class="close-button" id="closeLoginButton" type="button" aria-label="Close">×</button></div>
+        <label class="field-label" for="adminEmail" data-i18n="email">Email</label>
+        <input class="input" id="adminEmail" name="username" type="email" autocomplete="username" required>
+        <label class="field-label" for="adminPassword" data-i18n="password">Password</label>
+        <div class="password-input-wrap">
+          <input class="input" id="adminPassword" name="current-password" type="password" autocomplete="current-password" required>
+          <button class="password-toggle" id="togglePassword" type="button" aria-label="Show password">
+            <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="m3 3 18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3 3.8"></path><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.5 10.5 0 0 0 4-.8"></path></svg>
+          </button>
+        </div>
+        <label class="remember-label"><input id="rememberLogin" type="checkbox" checked><span data-i18n="rememberLogin">Keep me signed in on this device</span></label>
+        <div class="dialog-actions"><button class="button" id="cancelLoginButton" type="button" data-i18n="cancel">Cancel</button><button class="button primary" type="submit" data-i18n="signIn">Sign in</button></div>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="installInstructionsDialog" aria-labelledby="installInstructionsTitle">
+    <div class="dialog-content">
+      <div class="dialog-head">
+        <h2 id="installInstructionsTitle" data-i18n="installApp">Install app</h2>
+        <button class="close-button" id="closeInstallInstructionsButton" type="button" aria-label="Close" data-i18n-aria="close">×</button>
+      </div>
+      <div class="install-platform-options">
+        <button class="button primary" id="installAndroidButton" type="button" data-i18n="androidOption">Android</button>
+        <button class="button" id="installIphoneButton" type="button" data-i18n="iphoneOption">iPhone</button>
+      </div>
+      <p class="install-instructions" id="installInstructionsText" data-i18n="chooseInstallPlatform">Choose your device to see the install options.</p>
+      <div class="dialog-actions">
+        <button class="button primary" id="doneInstallInstructionsButton" type="button" data-i18n="close">Close</button>
+      </div>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.bundle.js?v=11"></script>
+</body>
+</html>

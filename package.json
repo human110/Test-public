@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "firebase": "13.5.1",
+    "firebase-admin": "14.7.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "scripts": {
+    "build": "esbuild app.js --bundle --format=esm --target=es2022 --outfile=app.bundle.js"
+  }
+}
