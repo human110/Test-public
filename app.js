@@ -641,7 +641,9 @@ function renderProjectOptions() {
 }
 
 function selectProject(projectId) {
-  if (projectId === selectedProjectId || !projectRecords.some(project => project.id === projectId)) return;
+  const isMainProject = projectId === DEFAULT_PROJECT_ID;
+  const isKnownProject = projectRecords.some(project => project.id === projectId);
+  if (projectId === selectedProjectId || (!isMainProject && !isKnownProject)) return;
   selectedProjectId = projectId;
   isAdmin = false;
   updatePermissions();
