@@ -10,6 +10,6 @@
     "esbuild": "0.28.2"
   },
   "scripts": {
-    "build": "esbuild app.js --bundle --format=esm --target=es2022 --outfile=app.bundle.js"
+    "build": "esbuild app.js --bundle --format=esm --target=es2022 --outfile=app.bundle.js && mkdir -p dist && cp index.html app.bundle.js service-worker.js manifest.webmanifest icon-*.png zoo-feeding-artwork.png dist/"
   }
 }
